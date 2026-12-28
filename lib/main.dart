@@ -23,9 +23,11 @@ class CampusBusApp extends StatelessWidget {
       title: 'Campus Bus',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.blue,
+          seedColor: const Color(0xFF1859BA),
         ),
         useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFFF4F6FA),
+        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFF4F6FA), foregroundColor: Color(0xFF172B4D), elevation: 0),
       ),
       home: const ProfileSelectionPage(),
     );
