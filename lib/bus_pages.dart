@@ -99,341 +99,149 @@ class BusTrackingPage extends StatefulWidget {
 }
 
 class _BusTrackingPageState extends State<BusTrackingPage> {
-    Map<String, dynamic>? busLocation;
-  StreamSubscription<DatabaseEvent>? busLocationSubscription;
+  StreamSubscription<DatabaseEvent>? subscription;
+  LatLng? position;
+  bool loading = true;
+  String? error;
+  final mapController = MapController();
 
   @override
   void initState() {
     super.initState();
+    connect();
+  }
 
-    final busId = widget.busName.replaceAll(' ', '').toLowerCase();
-
-    busLocationSubscription = FirebaseDatabase.instance
-        .ref('buses/$busId')
-        .onValue
-        .listen((event) {
+  void connect() {
+    subscription?.cancel();
+    final id = widget.busName.replaceAll(' ', '').toLowerCase();
+    subscription = FirebaseDatabase.instance.ref('buses/$id').onValue.listen((event) {
       if (!mounted) return;
-
       final data = event.snapshot.value;
-
+      LatLng? next;
       if (data is Map) {
-        setState(() {
-          busLocation = Map<String, dynamic>.from(data);
-        });
+        final lat = data['latitude'];
+        final lng = data['longitude'];
+        if (lat is num && lng is num && lat.isFinite && lng.isFinite &&
+            lat.abs() <= 90 && lng.abs() <= 180) {
+          next = LatLng(lat.toDouble(), lng.toDouble());
+        }
       }
+      setState(() {
+        position = next;
+        loading = false;
+        error = null;
+      });
+    }, onError: (Object e) {
+      if (!mounted) return;
+      setState(() {
+        loading = false;
+        position = null;
+        error = 'Unable to connect to bus location.';
+      });
     });
   }
 
   @override
   void dispose() {
-    busLocationSubscription?.cancel();
+    subscription?.cancel();
+    mapController.dispose();
     super.dispose();
   }
 
-
   @override
-Widget build(BuildContext context) {
-  return Scaffold(
-    backgroundColor: const Color(0xFFF5F7FB),
-
-    appBar: AppBar(
-      title: Text(
-        '${widget.busName} Tracking',
-        style: const TextStyle(
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-      backgroundColor: Colors.white,
-      foregroundColor: Colors.black,
-      elevation: 0,
-    ),
-
-    body: Padding(
-      padding: const EdgeInsets.all(20),
-
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-
-        children: [
-
-          // BUS STATUS CARD
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color.fromRGBO(0, 0, 0, 0.06),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-
-            child: Row(
+  Widget build(BuildContext context) {
+    const blue = Color(0xFF1859BA);
+    final point = position;
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4F6FA),
+      appBar: AppBar(title: Text(widget.busName), centerTitle: false),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: ListView(
+              padding: const EdgeInsets.all(20),
               children: [
-
-                // Bus icon
                 Container(
-                  width: 65,
-                  height: 65,
-
-                  decoration: BoxDecoration(
-                 color: const Color.fromRGBO(33, 150, 243, 0.1),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-
-                  child: const Icon(
-                    Icons.directions_bus,
-                    size: 38,
-                    color: Colors.blue,
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(color: blue, borderRadius: BorderRadius.circular(20)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.directions_bus, color: Colors.white, size: 36),
+                      const SizedBox(height: 12),
+                      Text(widget.busName, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 8),
+                      Text(loading ? 'Connecting...' : error ?? (point == null ? 'No location available' : 'Location received'), style: const TextStyle(color: Colors.white)),
+                      const SizedBox(height: 16),
+                      const Text('Arrival estimate', style: TextStyle(color: Colors.white70)),
+                      const Text('Not available yet', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                    ],
                   ),
                 ),
-
-                const SizedBox(width: 16),
-
-                // Bus information
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
-
-                    children: [
-
-                      Text(
-                widget.busName,
-                        style: const TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      const SizedBox(height: 6),
-
-                      Row(
-                        children: const [
-
-                          Icon(
-                            Icons.circle,
-                            size: 10,
-                            color: Colors.green,
-                          ),
-
-                          SizedBox(width: 6),
-
-                          Text(
-                            'Bus is on the route',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.green,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
+                const SizedBox(height: 24),
+                const Text('Bus location', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 12),
+                if (point == null)
+                  Container(
+                    height: 220,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (loading) const CircularProgressIndicator() else const Icon(Icons.location_off_outlined, size: 40, color: Colors.grey),
+                        const SizedBox(height: 12),
+                        Text(loading ? 'Waiting for location' : 'No bus position to display'),
+                      ],
+                    ),
+                  )
+                else
+                  SizedBox(
+                    height: 320,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: FlutterMap(
+                        mapController: mapController,
+                        options: MapOptions(initialCenter: point, initialZoom: 15),
+                        children: [
+                          TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.campus_bus'),
+                          MarkerLayer(markers: [
+                            Marker(point: point, width: 48, height: 48, child: const CircleAvatar(backgroundColor: blue, child: Icon(Icons.directions_bus, color: Colors.white))),
+                          ]),
+                          RichAttributionWidget(attributions: [TextSourceAttribution('OpenStreetMap contributors')]),
                         ],
                       ),
-                    ],
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                if (point != null)
+                  OutlinedButton.icon(onPressed: () => mapController.move(point, 15), icon: const Icon(Icons.my_location), label: const Text('Center on bus')),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    setState(() { loading = true; error = null; position = null; });
+                    connect();
+                  },
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Reconnect'),
+                ),
+                const SizedBox(height: 24),
+                const Text('Route timeline', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 12),
+                const Card(
+                  child: ListTile(
+                    leading: Icon(Icons.route),
+                    title: Text('Route not configured'),
+                    subtitle: Text('Verified stops and timings are needed to show the route and arrival estimates.'),
                   ),
                 ),
+                const SizedBox(height: 12),
+                const Text('Location may be from an earlier trip. Live status is not verified.', style: TextStyle(color: Colors.black54)),
               ],
             ),
           ),
-
-          const SizedBox(height: 25),
-
-          // ROUTE TITLE
-          const Text(
-            'Bus Route',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: 5),
-
-          const Text(
-            'Follow the bus stops',
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey,
-            ),
-          ),
-
-          const SizedBox(height: 15),
-
-        // LIVE BUS MAP
-Expanded(
-  child: ClipRRect(
-    borderRadius: BorderRadius.circular(20),
-    child: FlutterMap(
-      options: MapOptions(
-        initialCenter: busLocation != null
-            ? LatLng(
-                (busLocation!['latitude'] as num).toDouble(),
-                (busLocation!['longitude'] as num).toDouble(),
-              )
-            : const LatLng(9.2886, 79.3129),
-        initialZoom: 15,
+        ),
       ),
-      children: [
-        TileLayer(
-          urlTemplate:
-              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'com.example.campus_bus',
-        ),
-
-        if (busLocation != null)
-          MarkerLayer(
-            markers: [
-              Marker(
-                point: LatLng(
-                  (busLocation!['latitude'] as num).toDouble(),
-                  (busLocation!['longitude'] as num).toDouble(),
-                ),
-                width: 70,
-                height: 70,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.blue,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.white,
-                      width: 4,
-                    ),
-                    boxShadow: const [
-                      BoxShadow(
-                        blurRadius: 8,
-                        color: Colors.black26,
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.directions_bus,
-                    color: Colors.white,
-                    size: 35,
-                  ),
-                ),
-              ),
-            ],
-          ),
-      ],
-    ),
-  ),
-),
-
-          const SizedBox(height: 15),
-
-          // REFRESH BUTTON
-          SizedBox(
-            width: double.infinity,
-            height: 55,
-
-            child: ElevatedButton.icon(
-              onPressed: () {
-
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Bus location refreshed',
-                    ),
-                  ),
-                );
-              },
-
-              icon: const Icon(Icons.refresh),
-
-              label: const Text(
-                'Refresh Bus Location',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-Widget routePoint(String title, String subtitle) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    child: Row(
-      children: [
-        const Icon(
-          Icons.location_on,
-          size: 22,
-        ),
-        const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Text(
-              subtitle,
-              style: const TextStyle(
-                fontSize: 13,
-              ),
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
-}
-  Widget routeStop(
-    String title,
-    String subtitle,
-    IconData icon,
-    bool isStart,
-  ) {
-    return Row(
-      children: [
-        Icon(
-          icon,
-          size: 32,
-        ),
-        const SizedBox(width: 15),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Text(subtitle),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget routeLine() {
-    return Container(
-      margin: const EdgeInsets.only(left: 15),
-      height: 30,
-      width: 2,
     );
   }
 }
