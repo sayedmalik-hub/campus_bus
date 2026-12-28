@@ -36,7 +36,7 @@ class _DriverLoginPageState extends State<DriverLoginPage> {
       });
 
       // Demo driver login
-      if (driverId == 'DRV001' && password == '123456') {
+ 
      if (driverId == 'DRV001' && password == '123456') {
   Navigator.pushReplacement(
     context,
@@ -44,7 +44,6 @@ class _DriverLoginPageState extends State<DriverLoginPage> {
       builder: (context) => const DriverDashboardPage(),
     ),
   );
-}
       } else {
         showMessage('Invalid Driver ID or Password');
       }
@@ -109,7 +108,7 @@ class _DriverLoginPageState extends State<DriverLoginPage> {
                         child: Icon(
                           Icons.drive_eta_rounded,
                           size: 48,
-                          color: Colors.blue.shade700,
+                          color: const Color(0xFF1859BA),
                         ),
                       ),
 
@@ -126,7 +125,7 @@ class _DriverLoginPageState extends State<DriverLoginPage> {
                       const SizedBox(height: 8),
 
                       Text(
-                        'Login to manage your bus trip',
+                        'Demo access to trip controls',
                         style: TextStyle(
                           fontSize: 15,
                           color: Colors.grey.shade600,
@@ -187,7 +186,7 @@ class _DriverLoginPageState extends State<DriverLoginPage> {
                         child: ElevatedButton(
                           onPressed: isLoading ? null : loginDriver,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue.shade700,
+                            backgroundColor: const Color(0xFF1859BA),
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
