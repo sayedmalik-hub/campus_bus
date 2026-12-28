@@ -228,13 +228,25 @@ class _BusTrackingPageState extends State<BusTrackingPage> {
                 const SizedBox(height: 24),
                 const Text('Route timeline', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
-                const Card(
-                  child: ListTile(
-                    leading: Icon(Icons.route),
-                    title: Text('Route not configured'),
-                    subtitle: Text('Verified stops and timings are needed to show the route and arrival estimates.'),
-                  ),
-                ),
+                const Text('Sample layout only — not a verified bus route.', style: TextStyle(color: Colors.black54)),
+                const SizedBox(height: 12),
+                Card(child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(children: [
+                    for (var i = 0; i < 3; i++)
+                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Column(children: [
+                          const Icon(Icons.radio_button_unchecked, color: blue),
+                          if (i < 2) Container(width: 2, height: 46, color: const Color(0xFFCBD5E1)),
+                        ]),
+                        const SizedBox(width: 14),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(['Starting stop', 'Intermediate stop', 'Destination'][i], style: const TextStyle(fontWeight: FontWeight.bold)),
+                          const Text('Time not configured'),
+                        ])),
+                      ]),
+                  ]),
+                )),
                 const SizedBox(height: 12),
                 const Text('Location may be from an earlier trip. Live status is not verified.', style: TextStyle(color: Colors.black54)),
               ],
