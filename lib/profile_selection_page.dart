@@ -391,279 +391,61 @@ class StudentHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const blue = Color(0xFF1859BA);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F8FF),
-
-      appBar: AppBar(
-        title: const Text(
-          'Campus Bus',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: const Color(0xFF1976D2),
-      ),
-
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-
-            // WELCOME
-            const Text(
-              'Welcome, Student! 👋',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF172B4D),
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            const Text(
-              'Track your college bus easily',
-              style: TextStyle(
-                fontSize: 15,
-                color: Colors.grey,
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            // FIND MY BUS
-            SizedBox(
-              width: double.infinity,
-              height: 130,
-              child: Card(
-                elevation: 3,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+      backgroundColor: const Color(0xFFF4F6FA),
+      appBar: AppBar(title: const Text('Campus Bus'), centerTitle: false),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                const Text('Find your bus', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 6),
+                const Text('Choose a college bus to check its location.'),
+                const SizedBox(height: 24),
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(color: blue, borderRadius: BorderRadius.circular(20)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.directions_bus_rounded, color: Colors.white, size: 40),
+                      const SizedBox(height: 16),
+                      const Text('Where is my bus?', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 8),
+                      const Text('View the latest available location on the map.', style: TextStyle(color: Colors.white70)),
+                      const SizedBox(height: 20),
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: blue),
+                        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusSelectionPage())),
+                        icon: const Icon(Icons.search),
+                        label: const Text('Find my bus'),
+                      ),
+                    ],
+                  ),
                 ),
-                child: InkWell(
-                 
-                onTap: () {
-Navigator.of(context).push(
-MaterialPageRoute(
-builder: (context) => const BusSelectionPage(),
-),
-);
-},
-
-
-                  child: const Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 32,
-                          backgroundColor: Color(0xFFE3F2FD),
-                          child: Icon(
-                            Icons.directions_bus_rounded,
-                            size: 35,
-                            color: Color(0xFF1976D2),
-                          ),
-                        ),
-
-                        SizedBox(width: 20),
-
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Find My Bus',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF172B4D),
-                              ),
-                            ),
-
-                            SizedBox(height: 5),
-
-                            Text(
-                              'Track your bus location',
-                              style: TextStyle(
-                                color: Colors.grey,
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        Spacer(),
-
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          size: 18,
-                          color: Colors.grey,
-                        ),
-                      ],
+                const SizedBox(height: 28),
+                const Text('Available bus options', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 12),
+                for (var i = 1; i <= 4; i++)
+                  Card(
+                    color: Colors.white,
+                    elevation: 0,
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      leading: const CircleAvatar(backgroundColor: Color(0xFFE3EDFF), foregroundColor: blue, child: Icon(Icons.directions_bus)),
+                      title: Text('Bus $i', style: const TextStyle(fontWeight: FontWeight.bold)),
+                      subtitle: const Text('Check location'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BusTrackingPage(busName: 'Bus $i'))),
                     ),
                   ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // TWO OPTIONS
-            Row(
-              children: [
-
-                Expanded(
-                  child: _homeCard(
-                    context,
-                    Icons.location_on_outlined,
-                    'Bus Stops',
-                    'View bus stops',
-                  ),
-                  ),
-
-                const SizedBox(width: 15),
-
-                Expanded(
-                  child: _homeCard(
-                    context,
-                    Icons.access_time,
-                    'Bus Timings',
-                    'View timings',
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 15),
-
-            Row(
-              children: [
-
-                Expanded(
-                  child: _homeCard(
-                    context,
-                    Icons.person_outline,
-                    'Profile',
-                    'Student profile',
-                  ),
-                ),
-
-                const SizedBox(width: 15),
-
-                Expanded(
-                  child: _homeCard(
-                    context,
-                    Icons.notifications_none,
-                    'Notifications',
-                    'Bus updates',
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 25),
-
-            // BUS STATUS
-            const Text(
-              'Bus Status',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF172B4D),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: const Row(
-                children: [
-                  Icon(
-                    Icons.circle,
-                    size: 14,
-                    color: Colors.green,
-                  ),
-
-                  SizedBox(width: 12),
-
-                  Text(
-                    'Buses are currently available',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  static Widget _homeCard(
-    BuildContext context,
-    IconData icon,
-    String title,
-    String subtitle,
-  ) {
-    return SizedBox(
-      height: 130,
-      child: Card(
-        elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('$title selected'),
-              ),
-            );
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(15),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 30,
-                  color: const Color(0xFF1976D2),
-                ),
-
-                const SizedBox(height: 10),
-
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-
-                const SizedBox(height: 3),
-
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
-                ),
+                const SizedBox(height: 12),
+                const Text('Arrival estimates and route schedules are not available yet.', style: TextStyle(color: Colors.black54)),
               ],
             ),
           ),
@@ -672,4 +454,3 @@ builder: (context) => const BusSelectionPage(),
     );
   }
 }
-
